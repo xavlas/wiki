@@ -23,7 +23,11 @@
 | **API Layer** | REST + WebSocket | Backend communication for orders (FR-002), history (FR-004) |
 | **Build Tool** | Vite | Fast development, optimal for TypeScript + Vue 3 |
 | **Testing** | Vitest + Vue Test Utils | Type-safe testing; component + integration tests for Vue |
-| **Authentication** | JWT Tokens | Stateless, scalable; backend TBD |
+| **Authentication** | JWT Tokens | Stateless, scalable; backend Node.js + Express |
+| **Backend Framework** | Node.js + Express | Full-stack TypeScript consistency; proven for trading APIs; aligns with existing cart-service |
+| **Market Data (MVP)** | Mock data | Enables frontend development independent of external services; realistic test data |
+| **Market Data (Prod)** | IEX Cloud API | Industry-standard stock market data; comprehensive coverage; proven reliability |
+| **Dashboard Layout** | Tabbed interface | Clean feature separation (Dashboard, Orders, Portfolio, Analytics, Alerts tabs); reduces cognitive load |
 
 ### Known Dependencies
 
@@ -32,12 +36,13 @@
 - **Dev Tools**: vite, vitest, @vue/test-utils, happy-dom (or jsdom)
 - **Types**: @types/node, vue (includes types)
 
-### Backend Integration Points (Assumptions)
+### Backend Integration Points (Clarified)
 
-- **Market Data API**: WebSocket endpoint for real-time prices `/ws/market-data`
-- **Trading API**: REST endpoints for orders, history, alerts, portfolio
-- **Authentication**: JWT-based; login endpoint returns access token
-- **NEEDS CLARIFICATION**: Backend technology not specified; frontend assumes REST+WebSocket pattern
+- **Backend Stack**: Node.js + Express (TypeScript) - Full-stack consistency, proven for real-time trading systems
+- **Market Data API**: WebSocket endpoint for real-time prices `/ws/market-data` (via Socket.io)
+- **Trading API**: REST endpoints for orders, history, alerts, portfolio (`/api/orders`, `/api/portfolio`, etc.)
+- **Authentication**: JWT-based with refresh token pattern; login endpoint returns accessToken + refreshToken
+- **Market Data Source**: Mock service for MVP development; IEX Cloud API for production with token-based auth
 
 ### Performance & Scale
 
@@ -113,10 +118,10 @@
    - Impact: Affects user experience during long sessions
 
 5. **Backend API Contract**
-   - NEEDS CLARIFICATION: What backend technology? (Node.js, Python, Java, Go?)
-   - NEEDS CLARIFICATION: What are the exact REST endpoint paths? (e.g., `/api/orders`, `/api/portfolio`)
-   - NEEDS CLARIFICATION: Market data source? (Financial API like Alpha Vantage, custom service, mock data?)
-   - Impact: Affects API client configuration, error handling
+   - ✅ CLARIFIED: Backend technology is Node.js + Express (TypeScript) for full-stack consistency
+   - ✅ CLARIFIED: Market data source is mock service for MVP + IEX Cloud for production
+   - ✅ CLARIFIED: Dashboard uses tabbed interface for feature separation
+   - Impact: Enables parallel frontend+backend development; clear API contract for both teams
 
 ---
 
