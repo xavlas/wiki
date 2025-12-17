@@ -5,6 +5,18 @@
 **Status**: Draft  
 **Input**: User description: "créer un dashboard pour faire du trading en ligne"
 
+---
+
+## Clarifications
+
+### Session 17-12-2025
+
+- **Q: Backend Technology** → **A: Node.js + Express (TypeScript)** - Enables full-stack TypeScript consistency, aligns with existing cart-service in repo, provides proven ecosystem for trading APIs with real-time support
+- **Q: Market Data Source** → **A: Mock data for MVP + IEX Cloud for production** - Enables fast frontend development independent of external API setup; IEX Cloud is industry-standard for stock market data with comprehensive coverage
+- **Q: Dashboard Layout** → **A: Tabbed interface (Dashboard, Orders, Portfolio, Analytics, Alerts as separate tabs)** - Clean separation of features; reduces cognitive load; allows independent feature updates; each tab maintains its own context and scrolling state
+
+---
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - View Real-Time Market Data (Priority: P1)

@@ -63,17 +63,29 @@ Initialize Vue 3 + TypeScript project with Vite, Pinia, Tailwind, and developmen
 ## Phase 2: Authentication & Basic UI Layout
 
 ### Goal
-Implement user authentication (JWT), login flow, dashboard layout, and navigation.
+Implement user authentication (JWT), login flow, tabbed dashboard layout, and navigation.
 
 ### Functional Requirements Covered
 - **FR-011**: Authentication and user session management
+
+### Dashboard Layout (Tabbed Interface)
+The dashboard uses a **tabbed interface** with 5 main tabs:
+1. **Dashboard Tab**: Real-time market overview (prices, trends)
+2. **Orders Tab**: Order form, active orders, order history
+3. **Portfolio Tab**: Portfolio summary, position details, allocation chart
+4. **Analytics Tab**: Trading history, performance metrics, charts
+5. **Alerts Tab**: Price alert management, active alerts list
+
+Each tab maintains independent context and state through Pinia stores.
 
 ### Independent Test Criteria
 ✅ User can login with email/password  
 ✅ JWT tokens are stored (accessToken in memory, refreshToken in httpOnly cookie)  
 ✅ Unauthorized requests redirect to login  
 ✅ Token refresh works automatically before expiry  
-✅ Dashboard layout displays correctly with header, nav, and main content area
+✅ Tabbed dashboard displays all 5 tabs  
+✅ Switching tabs preserves component state  
+✅ Tab content area expands to fill available space
 
 ### Tasks
 
@@ -83,8 +95,8 @@ Implement user authentication (JWT), login flow, dashboard layout, and navigatio
 - [ ] T023 [P] Create login service in `src/services/api.ts`: POST /auth/login with email/password
 - [ ] T024 Create LoginPage.vue component in `src/components/Auth/LoginPage.vue`: email + password form, error handling, loading state
 - [ ] T025 Create Header.vue component in `src/components/Common/Header.vue`: display logged-in user, logout button, style with Tailwind
-- [ ] T026 Create Navigation.vue component in `src/components/Common/Navigation.vue`: links to Dashboard, Orders, Portfolio, Analytics, Alerts (stub routes)
-- [ ] T027 Create Dashboard.vue layout in `src/components/Dashboard/Dashboard.vue`: flex layout with header, sidebar nav, main content area
+- [ ] T026 Create Navigation.vue component in `src/components/Common/Navigation.vue`: tab buttons (Dashboard, Orders, Portfolio, Analytics, Alerts) with active state styling
+- [ ] T027 Create Dashboard.vue layout in `src/components/Dashboard/Dashboard.vue`: tabbed interface with header, tab navigation bar, and content area for active tab
 - [ ] T028 Setup Vue Router in `src/router/index.ts`: LoginPage route, Dashboard route (protected), redirect unauthenticated to login
 - [ ] T029 Update `src/App.vue` to use Router outlet and load authStore
 - [ ] T030 [P] Create router guards in `src/router/middleware.ts`: requireAuth middleware, redirect logic
@@ -335,7 +347,7 @@ Implement trading history view with filtering and analytics with performance cha
 Complete test coverage, performance optimization, accessibility audit, and final polish.
 
 ### Independent Test Criteria
-✅ Unit test coverage > 60%  
+✅ Unit test coverage > 80%  
 ✅ Integration tests cover main user flows  
 ✅ E2E tests pass for critical scenarios  
 ✅ Performance: Page load < 3s, price updates < 1s  
