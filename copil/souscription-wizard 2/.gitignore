@@ -42,3 +42,52 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Ignore everything outside this project directory
+../.DS_Store
+../../.DS_Store
+../../.github/
+../../.specify/
+../../.vscode/
+../../Lisa/
+../../OpenSpec/
+../../User Info Service API/
+../../ai-showcases/
+../../anythingvscode/
+../../audio/
+../../boris/
+../../bot-telephon/
+../../classify/
+../../cmc-ai-main/
+../../cmc-ai/
+../../cmc-test/
+../../copil copie/
+../../copil2/
+../../data/
+../../dbl-genai-fullstack/
+../../demo copie/
+../../demo/
+../../demo01/
+../../demo02/
+../../extensions/
+../../lesjeudi/
+../../mcp-python/
+../../mcp-sample/
+../../mcp/
+../../plantuml-mcp-server/
+../../prompt-registry/
+../../prompts/
+../../specdemo/
+../../speckitdemo/
+../../specs/
+../../test/
+../../vscode-mcp-prompts/
+../../Users:xavierlassus:dev:cmc-test:data.fileloc
+../souscription copie/
+../souscription-wizard-old/
+../souscription-wizard/
+../souscription/
+../.specify/
+../.github/
+../.vscode/
+../.claude/
