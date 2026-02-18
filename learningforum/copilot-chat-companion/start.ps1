@@ -61,9 +61,8 @@ if (Test-PortInUse -Port 8000) {
     Write-Status "ok" "Whisper API responding on port 8000"
 } else {
     Write-Status "warn" "Whisper not running on port 8000"
-    Write-Host "Note: You'll need to start Whisper separately" -ForegroundColor Yellow
-    Write-Host "  Install: pip install openai-whisper" -ForegroundColor Cyan
-    Write-Host "  Run: python -m whisper.server --port 8000`n" -ForegroundColor Cyan
+    Write-Host "Note: You'll need to start Whisper in a separate terminal" -ForegroundColor Yellow
+    Write-Host "  Run: python3 whisper-server.py`n" -ForegroundColor Cyan
     
     $response = Read-Host "Continue anyway? (y/n)"
     if ($response -ne 'y' -and $response -ne 'Y') {

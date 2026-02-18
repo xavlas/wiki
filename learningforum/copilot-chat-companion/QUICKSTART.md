@@ -54,12 +54,11 @@ If not installed: https://nodejs.org
 
 ### 2. Whisper Running Locally
 ```bash
-# Install (one time)
-pip install openai-whisper
-
-# Start server (run in separate terminal)
-python -m whisper.server --port 8000
+# Whisper is already installed! Just run the server:
+python3 whisper-server.py
 ```
+
+This starts a Flask server on port 8000 that exposes Whisper as a REST API.
 
 The app will work without Whisper, but transcription won't function.
 

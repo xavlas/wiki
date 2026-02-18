@@ -62,9 +62,8 @@ if check_port 8000; then
   print_status "ok" "Whisper API responding on port 8000"
 else
   print_status "warn" "Whisper not running on port 8000"
-  echo -e "${YELLOW}Note: You'll need to start Whisper separately${NC}"
-  echo -e "  Install: ${BLUE}pip install openai-whisper${NC}"
-  echo -e "  Run: ${BLUE}python -m whisper.server --port 8000${NC}\n"
+  echo -e "${YELLOW}Note: You'll need to start Whisper in a separate terminal:${NC}"
+  echo -e "  ${BLUE}python3 whisper-server.py${NC}\n"
   read -p "Continue anyway? (y/n) " -n 1 -r
   echo
   if [[ ! $REPLY =~ ^[Yy]$ ]]; then

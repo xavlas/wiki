@@ -1,0 +1,5 @@
+# hello: Python dependencies for Whisper server
+flask==3.0.0
+werkzeug==3.0.0
+# hello: Whisper is already installed globally
+# If needed: openai-whisper>=20230314
