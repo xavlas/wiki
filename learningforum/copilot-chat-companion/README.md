@@ -42,15 +42,16 @@ npm install --save-dev electron electron-builder
 
 ## Usage
 
+**Quick Start:** See [LAUNCH_GUIDE.md](LAUNCH_GUIDE.md) for step-by-step instructions.
+
+### Starting Whisper Server (in one terminal)
 ```bash
-# Start the application
+./run-whisper.sh
+```
+
+### Starting the App (in another terminal)
+```bash
 npm start
-
-# Start in debug mode (opens DevTools)
-npm run dev
-
-# Run tests
-npm test
 ```
 
 ## Configuration
