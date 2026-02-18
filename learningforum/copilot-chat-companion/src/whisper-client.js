@@ -26,12 +26,16 @@ export class WhisperClient {
 
     try {
       // hello: Create FormData with audio
+      console.log('hello: Whisper transcribe called with', audioData.byteLength, 'bytes');
       const formData = new FormData();
-      formData.append('audio_file', new Blob([audioData], { type: 'audio/wav' }), 'audio.wav');
+      const audioBlob = new Blob([audioData], { type: 'audio/wav' });
+      console.log('hello: Created blob:', audioBlob.size, 'bytes, type:', audioBlob.type);
+      formData.append('audio_file', audioBlob, 'audio.wav');
 
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), this.timeout);
 
+      console.log('hello: Sending POST to', this.endpoint);
       const response = await fetch(this.endpoint, {
         method: 'POST',
         body: formData,
@@ -39,12 +43,16 @@ export class WhisperClient {
       });
 
       clearTimeout(timeoutId);
+      console.log('hello: Whisper response status:', response.status, response.statusText);
 
       if (!response.ok) {
+        const errText = await response.text();
+        console.error('hello: Whisper error response:', errText);
         throw new Error(`Whisper error: ${response.status} ${response.statusText}`);
       }
 
       const result = await response.json();
+      console.log('hello: Whisper result:', result);
 
       // hello: Extract text from response (format depends on Whisper implementation)
       if (result.text) {

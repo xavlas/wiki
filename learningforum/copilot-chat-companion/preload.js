@@ -1,4 +1,4 @@
-import { contextBridge, ipcMain, ipcRenderer } from 'electron';
+import { contextBridge, ipcRenderer } from 'electron';
 
 // hello: Expose IPC to renderer process in a safe way
 contextBridge.exposeInMainWorld('electronAPI', {

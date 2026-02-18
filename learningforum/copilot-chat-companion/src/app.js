@@ -104,11 +104,23 @@ class ChatApp {
 
     // hello: Send audio to Whisper
     this.setStatus('transcribing', 'Transcribing...');
-    const result = await window.electronAPI.transcribeAudio(await audioBlob.arrayBuffer());
+    try {
+      console.log('hello: Sending audio to Whisper:', audioBlob.size, 'bytes');
+      const audioBuffer = await audioBlob.arrayBuffer();
+      console.log('hello: Audio buffer ready:', audioBuffer.byteLength, 'bytes');
+      const result = await window.electronAPI.transcribeAudio(audioBuffer);
+      console.log('hello: Transcription result:', result);
 
     if (!result.success) {
-      this.replaceLastMessage('user', `❌ Transcription failed: ${result.error}`);
-      this.setStatus('error', `Whisper error: ${result.error}`);
+        console.error('hello: Transcription error:', result.error);
+        this.replaceLastMessage('user', `❌ Transcription failed: ${result.error}`);
+        this.setStatus('error', `Whisper error: ${result.error}`);
+        return;
+      }
+    } catch (error) {
+      console.error('hello: Exception during transcription:', error);
+      this.replaceLastMessage('user', `❌ Error: ${error.message}`);
+      this.setStatus('error', `Error: ${error.message}`);
       return;
     }
 
@@ -207,8 +219,23 @@ class ChatApp {
   }
 }
 
-// hello: Initialize app when DOM is ready
+// hello: Initialize app when DOM is ready and Electron API is available
 document.addEventListener('DOMContentLoaded', () => {
-  window.app = new ChatApp();
-  console.log('Copilot Chat Companion initialized');
+  // hello: Wait for Electron API to be exposed
+  if (window.electronAPI) {
+    window.app = new ChatApp();
+    console.log('Copilot Chat Companion initialized');
+  } else {
+    console.error('electronAPI not available - Electron security context may not be initialized');
+    // hello: Retry after a short delay
+    setTimeout(() => {
+      if (window.electronAPI) {
+        window.app = new ChatApp();
+        console.log('Copilot Chat Companion initialized (delayed)');
+      } else {
+        console.error('CRITICAL: electronAPI still not available after delay');
+        document.getElementById('status').textContent = 'ERROR: Electron API not available';
+      }
+    }, 100);
+  }
 });

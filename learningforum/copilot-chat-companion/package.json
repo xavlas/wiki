@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "start": "electron .",
-    "dev": "electron . --debug",
+    "dev": "electron . --inspect",
     "launch": "bash start.sh",
     "launch:ps": "powershell -ExecutionPolicy Bypass -File start.ps1",
     "test": "node --test",
