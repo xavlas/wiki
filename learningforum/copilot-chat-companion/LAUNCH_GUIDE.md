@@ -1,59 +1,49 @@
 # 🚀 Guide Ultime de Lancement
 
-Tout est prêt ! Voici comment démarrer **Copilot Chat Companion** en 3 étapes.
+Tout est prêt ! Voici comment démarrer **Copilot Chat Companion**.
 
 ---
 
-## 📥 Étape 1 : Démarrer le serveur Whisper
+## ⚡ **OPTION RAPIDE : Lancer tout d'un coup**
 
-**Dans un NOUVEAU terminal** :
-
+**macOS / Linux :**
 ```bash
-cd copilot-chat-companion
+npm run launch-all
+```
+
+**Windows :**
+```powershell
+npm run launch-all:ps
+```
+
+Cela démarre **automatiquement** :
+- ✅ Whisper server (port 8000)
+- ✅ Electron app
+- ✅ Gestion des erreurs et logs
+
+Press **Ctrl+C** pour tout arrêter proprement.
+
+---
+
+## 📥 **OPTION MANUELLE : Lancer séparément**
+
+Si tu préfères plus de contrôle, utilise deux terminaux :
+
+### Terminal 1 - Whisper
+```bash
 ./run-whisper.sh
 ```
 
-Tu devrais voir :
-```
-🎙️ Loading Whisper model...
-✓ Model loaded
-
-🚀 Starting Whisper API server on http://localhost:8000
-
-Endpoints:
-  GET  /health     - Health check
-  GET  /           - API info
-  POST /asr        - Transcribe audio
-
-To transcribe from CLI:
-  curl -F 'audio_file=@audio.wav' http://localhost:8000/asr
-
-Press Ctrl+C to stop
-```
-
-✅ Si tu vois ça, Whisper est prêt !
-
----
-
-## 🖥️ Étape 2 : Lancer l'app Electron
-
-**Dans ton terminal actuel** :
-
+### Terminal 2 - Electron App
 ```bash
 npm start
 ```
 
-Une **fenêtre Electron** devrait s'ouvrir avec :
-```
-🎙️ Copilot Chat Companion
-Voice-first conversations with Copilot
-```
-
-✅ Si tu vois ça, l'app est prête !
-
 ---
 
-## 🎤 Étape 3 : Tester la conversation
+## 🎤 Tester la conversation
+
+Une fois l'app lancée :
 
 1. **Vérifie la config** : Clique ⚙️ Settings
    - ✅ Whisper Endpoint: `http://localhost:8000/asr`
@@ -63,7 +53,7 @@ Voice-first conversations with Copilot
    - Clique 🎤 **Record**
    - Dis quelque chose : _"Bonjour, comment fonctionne cette app ?"_
    - Clique ⏹️ **Stop**
-   - Attends...
+   - Attends 5-10 secondes (Whisper est lent au premier appel)
 
 3. **Résultats attendus**
    - 🔤 Ton texte transcrit s'affiche

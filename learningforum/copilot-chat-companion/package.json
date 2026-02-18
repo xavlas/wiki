@@ -9,6 +9,8 @@
     "dev": "electron . --inspect",
     "launch": "bash start.sh",
     "launch:ps": "powershell -ExecutionPolicy Bypass -File start.ps1",
+    "launch-all": "bash launch-all.sh",
+    "launch-all:ps": "powershell -ExecutionPolicy Bypass -File launch-all.ps1",
     "test": "node --test",
     "test:watch": "node --test --watch",
     "build": "electron-builder"
