@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Copilot Chat Companion</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🎙️ Copilot Chat Companion</h1>
+      <p class="subtitle">Voice-first conversations with Copilot</p>
+    </header>
+
+    <main>
+      <!-- hello: Chat history display -->
+      <div class="chat-history">
+        <div id="messages" class="messages"></div>
+      </div>
+
+      <!-- hello: Controls section -->
+      <div class="controls">
+        <button id="recordBtn" class="btn btn-primary">
+          <span class="btn-icon">🎤</span>
+          <span class="btn-text">Record</span>
+        </button>
+        <button id="stopBtn" class="btn btn-secondary" disabled>
+          <span class="btn-icon">⏹️</span>
+          <span class="btn-text">Stop</span>
+        </button>
+        <button id="clearBtn" class="btn btn-tertiary">
+          <span class="btn-icon">🗑️</span>
+          <span class="btn-text">Clear</span>
+        </button>
+      </div>
+
+      <!-- hello: Status section -->
+      <div class="status-bar">
+        <span id="status" class="status idle">Ready</span>
+        <span id="timer" class="timer"></span>
+      </div>
+
+      <!-- hello: Settings section (collapsible) -->
+      <details class="settings-panel">
+        <summary>⚙️ Settings</summary>
+        <div class="settings-content">
+          <div class="setting-group">
+            <label for="whisperEndpoint">Whisper Endpoint:</label>
+            <input 
+              type="text" 
+              id="whisperEndpoint" 
+              placeholder="http://localhost:8000/asr"
+              class="input-field"
+            >
+          </div>
+          <div class="setting-group">
+            <label for="mcpPort">MCP Server Port:</label>
+            <input 
+              type="number" 
+              id="mcpPort" 
+              placeholder="3001"
+              disabled
+              class="input-field"
+            >
+            <small>Requires app restart to change</small>
+          </div>
+          <div class="setting-group">
+            <button id="testConnectionBtn" class="btn btn-small">Test Connection</button>
+          </div>
+        </div>
+      </details>
+    </main>
+
+    <footer>
+      <p>Copilot Chat Companion v1.0.0</p>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

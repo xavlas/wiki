@@ -1,0 +1,30 @@
+{
+  "name": "copilot-chat-companion",
+  "version": "1.0.0",
+  "description": "Voice-first Copilot chat companion with local Whisper integration",
+  "main": "main.js",
+  "type": "module",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --debug",
+    "test": "node --test",
+    "build": "electron-builder"
+  },
+  "keywords": [
+    "copilot",
+    "voice",
+    "whisper",
+    "mcp",
+    "chat"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "electron": "^28.0.0",
+    "electron-builder": "^24.6.4"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "node-fetch": "^3.3.0"
+  }
+}
