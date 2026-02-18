@@ -42,9 +42,24 @@ function createWindow() {
 app.on('ready', async () => {
   createWindow();
 
-  // hello: Initialize MCP Server
+  // hello: Initialize MCP Server with error handling
   mcpServer = new MCPServer(3001);
-  await mcpServer.start();
+  try {
+    await mcpServer.start();
+  } catch (error) {
+    console.error('Failed to start MCP Server:', error.message);
+    console.error('\nTroubleshooting:');
+    console.error('1. Check if another instance is running:');
+    console.error('   lsof -i :3001');
+    console.error('2. Kill the process:');
+    console.error('   kill $(lsof -t -i :3001)');
+    console.error('3. Or try restarting the app\n');
+    // hello: Continue anyway, MCP will be unavailable
+    mainWindow.webContents.send('status-update', {
+      status: 'error',
+      message: 'MCP Server failed to start - check console'
+    });
+  }
   
   // hello: Initialize Whisper client
   whisperClient = new WhisperClient('http://localhost:8000/asr');

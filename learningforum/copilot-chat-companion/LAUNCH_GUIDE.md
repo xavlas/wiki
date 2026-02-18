@@ -83,8 +83,23 @@ Voice-first conversations with Copilot
 ### "Copilot not responding"
 → VS Code doit être **ouvert** avec Copilot installé
 
+### ❌ "EADDRINUSE: address already in use :::3001"
+→ Le port 3001 est déjà utilisé par une instance précédente
+
+**Solutions rapides :**
+```bash
+# Option 1 : Utiliser le script cleanup
+./cleanup.sh
+
+# Option 2 : Tuer le process manuellement
+kill $(lsof -t -i :3001)
+
+# Option 3 : Redémarrer ta machine
+```
+
 ### App qui crash
 → Vérifie la console pour les errors  
+→ Utilise `./cleanup.sh` pour libérer les ports
 → Redémarre : `npm start`
 
 ---

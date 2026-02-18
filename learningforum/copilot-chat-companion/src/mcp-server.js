@@ -44,10 +44,25 @@ export class MCPServer {
    * hello: Start the MCP server
    */
   async start() {
-    return new Promise((resolve) => {
+    return new Promise((resolve, reject) => {
       this.server = this.app.listen(this.port, () => {
         console.log(`hello: MCP Server listening on port ${this.port}`);
         resolve();
+      });
+
+      // hello: Handle port already in use
+      this.server.on('error', (err) => {
+        if (err.code === 'EADDRINUSE') {
+          console.error(`\n❌ Port ${this.port} is already in use!`);
+          console.error('This usually means the app didn\'t close properly.');
+          console.error('\nFix: Run one of these commands:');
+          console.error(`  • kill $(lsof -t -i :${this.port})`);
+          console.error(`  • Or use a different port in the code`);
+          console.error(`  • Or restart your system\n`);
+          reject(new Error(`Port ${this.port} already in use`));
+        } else {
+          reject(err);
+        }
       });
     });
   }
