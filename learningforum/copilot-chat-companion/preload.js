@@ -1,4 +1,4 @@
-import { contextBridge, ipcRenderer } from 'electron';
+const { contextBridge, ipcRenderer } = require('electron');
 
 // hello: Expose IPC to renderer process in a safe way
 contextBridge.exposeInMainWorld('electronAPI', {
