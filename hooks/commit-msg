@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+# commit-msg hook: require Jira + pinned Confluence version trailers.
+#   Jira: PROJ-123
+#   Spec: confluence:<pageId>@v<version>
+# Install in the CODE repo:  cp install/hooks/commit-msg .git/hooks/ && chmod +x .git/hooks/commit-msg
+# or for the whole team:     git config core.hooksPath install/hooks
+# Bypass for a commit without spec (chore, typo):  add trailer  "Spec: none"
+set -euo pipefail
+
+msg_file="$1"
+jira_re='^[A-Z][A-Z0-9]+-[0-9]+$'
+spec_re='^(confluence:[0-9]+@v[0-9]+|none)$'
+
+# Skip merge / revert / fixup commits
+first_line="$(head -n1 "$msg_file")"
+case "$first_line" in
+  Merge*|Revert*|fixup!*|squash!*) exit 0 ;;
+esac
+
+trailers="$(git interpret-trailers --parse < "$msg_file")"
+jira_vals="$(printf '%s\n' "$trailers" | sed -n 's/^Jira: *//p' | tr ',' '\n' | sed 's/^ *//;s/ *$//' | grep -v '^$' || true)"
+spec_vals="$(printf '%s\n' "$trailers" | sed -n 's/^Spec: *//p' | tr ',' '\n' | sed 's/^ *//;s/ *$//' | grep -v '^$' || true)"
+
+err=0
+if [ -z "$jira_vals" ]; then
+  echo "✖ Missing trailer 'Jira: PROJ-123'" >&2; err=1
+else
+  while IFS= read -r k; do
+    [[ "$k" =~ $jira_re ]] || { echo "✖ Bad Jira key: '$k'" >&2; err=1; }
+  done <<< "$jira_vals"
+fi
+
+if [ -z "$spec_vals" ]; then
+  echo "✖ Missing trailer 'Spec: confluence:<pageId>@v<version>' (or 'Spec: none')" >&2; err=1
+else
+  while IFS= read -r s; do
+    [[ "$s" =~ $spec_re ]] || { echo "✖ Bad Spec value: '$s' (expected confluence:<pageId>@v<version>)" >&2; err=1; }
+  done <<< "$spec_vals"
+fi
+
+if [ "$err" -ne 0 ]; then
+  cat >&2 <<'EOF'
+
+Example commit message:
+  feat(billing): round VAT per line
+
+  Jira: PROJ-123
+  Spec: confluence:458752@v7
+
+Page id and version: Confluence page > ••• > Page history (version number), page id in the URL.
+EOF
+  exit 1
+fi

@@ -61,6 +61,8 @@ Process draft pages from the `_raw/` staging directory inside the vault. Use whe
 
 In raw mode, each file in `OBSIDIAN_VAULT_PATH/_raw/` (or `OBSIDIAN_RAW_DIR`) is treated as a source. After promoting a file to a proper wiki page, **delete the original from `_raw/`**. Never leave promoted files in `_raw/` — they'll be double-processed on the next run.
 
+**Never delete traceability snapshots:** files under `_raw/05_documents/confluence/` are immutable proofs of the spec version a delivery was built against (see `wiki-trace`). Ingest them, record them in the manifest, but **never delete, move or edit them**, in any mode.
+
 **Deletion safety:** Only delete the specific file that was just promoted. Before deleting, verify the resolved path is inside `$OBSIDIAN_VAULT_PATH/_raw/` — never delete files outside this directory. Never use wildcards or recursive deletion (`rm -rf`, `rm *`). Delete one file at a time by its exact path.
 
 ## The Ingest Process
@@ -120,6 +122,58 @@ If the QMD results show that 3+ papers touch the same concept, that concept almo
 
 **Skip this step** if `QMD_PAPERS_COLLECTION` is not set.
 
+
+### Step 1c: Recognise traceability sources (Confluence specs, Jira tickets)
+
+Some sources follow the templates in `$OBSIDIAN_WIKI_REPO/install/templates/`. Detect them automatically — the
+user does not need to say so — and apply the rules below **in addition to** the normal distillation.
+
+**Confluence spec snapshot.** Recognised when the path matches `_raw/05_documents/confluence/<pageId>/v<N>.*`,
+or the content has the spec template header (`Identifiant de page`, `Version validée pour développement`,
+requirement ids `REQ-xxx`, a `Journal des versions`). If the path does not give `<pageId>` and `<N>`, read
+them from the header; if they cannot be found, ingest normally and report the file as "spec without version".
+
+- Write **one page per version**: `references/confluence/<pageId>-v<N>.md`. Never merge two versions of the
+  same page into one page, and never overwrite the page of an older version.
+- Frontmatter, in addition to the usual fields:
+  ```yaml
+  category: references
+  source_type: confluence-snapshot
+  confluence_page_id: "<pageId>"
+  confluence_version: <N>
+  confluence_url: "<pinned URL: ...viewpage.action?pageId=<pageId>&pageVersion=<N>>"
+  spec_status: "<Brouillon | En revue | Validée pour développement | Obsolète>"
+  validated_version: <version validated for development, if stated>
+  requirements: [REQ-001, REQ-002]          # active ids; removed ones go to requirements_removed
+  requirements_removed: [REQ-003]
+  jira: [PROJ-123, PROJ-124]                # tickets cited in the page
+  content_hash: "<sha256 of the snapshot>"
+  supersedes: "[[references/confluence/<pageId>-v<previous>]]"   # if an older snapshot exists
+  ```
+- Body: keep the requirements, business rules (`RG-xxx`) and acceptance criteria (`CA-xxx`) **with their
+  ids, wording unchanged** (they are extracted, not inferred), then the version log as a table.
+- If an older snapshot of the same page exists: add a `## Changes since v<previous>` section listing the
+  requirement ids added, modified and removed, and the tickets the version log flags as impacted. Add
+  `superseded_by: "[[references/confluence/<pageId>-v<N>]]"` to the older page's frontmatter (the only
+  change allowed on an older version page).
+- Create or update the spec's overview page `references/confluence/<pageId>.md` (title of the page, list of
+  ingested versions with dates, latest version) so the graph has one node per spec plus one per version.
+- Concepts, rules and entities found in the spec are distilled into the usual pages as for any source, with a
+  `[[references/confluence/<pageId>-v<N>]]` source link.
+
+**Jira ticket (template or export).** Recognised when the content has the ticket template block
+(`Spécification de référence`, `Version de référence`, `Exigences couvertes`) or a Jira CSV export with those
+fields or custom fields `Spec – page id` / `Spec – version`.
+
+- For each ticket, create or update `traceability/<JIRA-KEY>.md` from
+  `skills/wiki-trace/references/traceability-template.md`: fill `jira`, `specs` (page id, reference version,
+  requirements covered), acceptance criteria ids, and set `status: snapshot-missing` if the referenced
+  `<pageId>/v<N>` snapshot is not in `_raw/` yet, otherwise leave the status for `wiki-trace` to compute
+  (`status: pending-trace`). Never invent commits — they come from `wiki-trace`.
+- If the ticket only links the live page (no version), set `status: unpinned` and list it in the report.
+
+At the end of the ingest, if any spec snapshot or ticket was processed, tell the user: "Run wiki-trace to link
+commits and code" — and list the snapshots still to export.
 
 ### Step 2: Extract Knowledge
 
