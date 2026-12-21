@@ -5,7 +5,7 @@ This guide covers using the **AI knowledge wiki entirely through the AI agent** 
 ## What you get without Obsidian
 
 ✅ **You keep everything**:
-- All 17 skills (ingest, query, status, lint, update, rebuild, export…)
+- All 18 skills (ingest, query, status, lint, update, rebuild, export, trace…)
 - Full wiki functionality (add docs, ask questions, extract acronyms, design solutions…)
 - Real-time updates to pages in `vault/`
 - Git version control (audit trail)
@@ -177,6 +177,7 @@ Your team pulls the latest pages.
 | **List acronyms** | `"Give me a glossary of all acronyms used. Cite sources."` | Table of acronyms + references |
 | **List tech stacks** | `"List all technologies, frameworks, clouds, CI/CD tools. Cite sources."` | Comprehensive tech inventory |
 | **Draft a solution** | `"Create a solution outline for X (scope, architecture, APIs, phases). Save under Solutions/."` | Full design document |
+| **Trace a delivery** | `"Run wiki-trace on ../my-app for v1.4.0..v1.5.0"` | One page per Jira ticket: spec@version ↔ commits ↔ release ↔ code; spec-drift alerts (see [TRACEABILITY.md](TRACEABILITY.md)) |
 | **Mine AI history** | `"Process my Claude Code history into the wiki"` | Ingests past sessions as wiki pages |
 
 ---

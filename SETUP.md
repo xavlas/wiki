@@ -9,7 +9,7 @@ An AI-driven Obsidian knowledge base built on the **LLM Wiki** pattern. It has n
 | Component | Location on your machine | Role |
 |---|---|---|
 | **The vault** | `vault/` in this repo | The Obsidian knowledge base (`concepts/`, `entities/`, `references/`, `synthesis/`, `journal/`, `projects/`) |
-| **The skills** | `~/.agents/skills/` (Copilot) or `~/.claude/skills/` (Claude Code) | Markdown instruction files that tell the AI agent how to distill documents into wiki pages |
+| **The skills** | `~/.copilot/skills/` (Copilot) or `~/.claude/skills/` (Claude Code) | Markdown instruction files that tell the AI agent how to distill documents into wiki pages |
 | **The config** | `~/.obsidian-wiki/config` | Points the skills at the vault (`OBSIDIAN_VAULT_PATH` + `OBSIDIAN_WIKI_REPO`) |
 | **The agent host** | VS Code + GitHub Copilot Chat, or Claude Code | Runs the skills |
 
@@ -62,17 +62,21 @@ flowchart LR
 git clone <gitlab-repo-url> wiki_new
 cd wiki_new
 
-# 2. Run the installer (copies skills + writes ~/.obsidian-wiki/config)
+# 2. Run the installer: asks where to put the vault (creates it if missing),
+#    copies the skills and writes ~/.obsidian-wiki/config
 bash install/setup.sh
-# or target one host explicitly:
-#   bash install/setup.sh --copilot
-#   bash install/setup.sh --claude
+# options:
+#   bash install/setup.sh --copilot | --claude      # target one host explicitly
+#   bash install/setup.sh --vault ~/wiki/vault      # vault path without the question
+#   bash install/setup.sh --yes                     # no questions (default vault)
 
 # 3. Open the vault in Obsidian: File > Open folder as vault > select ./vault
 
 # 4. Verify: in VS Code Copilot (Agent mode) or Claude Code, ask:
 #    "Run wiki-status"
 ```
+
+**Vault location.** The installer asks where the vault lives. Press Enter to keep the default: the vault already in `~/.obsidian-wiki/config`, else `<repo>/vault`. If the folder does not exist, it offers to create it with the standard structure (`concepts/`, `entities/`, … `traceability/`, and `_raw/01_meetings` … `_raw/13_transscript`). Existing files are never modified. For a **new** vault, ask the agent `"Run wiki-setup"` first to create `index.md`, `log.md` and the Obsidian settings. To move to another vault later, just re-run the installer.
 
 `wiki-status` should read the config, the vault's `.manifest.json`, and report the ingested pages/sources. If it cannot find the config or vault, re-run `bash install/setup.sh`.
 
@@ -83,18 +87,40 @@ bash install/setup.sh
 git clone <gitlab-repo-url> wiki_new
 cd wiki_new
 
-# 2. Run the installer (copies skills + writes ~/.obsidian-wiki/config)
+# 2. Run the installer: asks where to put the vault (creates it if missing),
+#    copies the skills and writes ~/.obsidian-wiki/config
 powershell -ExecutionPolicy Bypass -File install\setup.ps1
-# or target one host explicitly:
-#   powershell -ExecutionPolicy Bypass -File install\setup.ps1 -Target copilot
-#   powershell -ExecutionPolicy Bypass -File install\setup.ps1 -Target claude
+# options:
+#   ... -File install\setup.ps1 -Target copilot | claude      # target one host explicitly
+#   ... -File install\setup.ps1 -VaultPath D:\wiki\vault      # vault path without the question
+#   ... -File install\setup.ps1 -Yes                          # no questions (default vault)
 
 # 3. Open the vault in Obsidian: File > Open folder as vault > select .\vault
 
 # 4. Verify: in VS Code Copilot (Agent mode) or Claude Code, ask: "Run wiki-status"
 ```
 
-The skills are placed in `%USERPROFILE%\.agents\skills` (and `%USERPROFILE%\.claude\skills` if Claude Code is present); the config is written to `%USERPROFILE%\.obsidian-wiki\config` with POSIX-style paths, which the skills expect.
+The skills are placed in `%USERPROFILE%\.copilot\skills` (and `%USERPROFILE%\.claude\skills` if Claude Code is present); the config is written to `%USERPROFILE%\.obsidian-wiki\config` with POSIX-style paths, which the skills expect.
+
+## Make the agent load the skills
+
+The installer copies the skills into the **personal** skills folder of each agent. The agent reads them when
+a new chat starts.
+
+| Agent | Where the skills must be | How to check / reload |
+|---|---|---|
+| **GitHub Copilot in VS Code** (Agent mode) | Personal: `~/.copilot/skills/` · Project: `<repo>/.github/skills/` | Type `/skills` in the chat, or run **Chat: Open Customizations** from the Command Palette. After installing, open a new chat or run **Developer: Reload Window**. |
+| **GitHub Copilot CLI** | Personal: `~/.copilot/skills/` · Project: `.github/skills/`, `.claude/skills/` or `.agents/skills/` | `/skills` in the CLI; restart the session after installing. |
+| **Claude Code** (terminal / IDE) | Personal: `~/.claude/skills/` · Project: `<repo>/.claude/skills/` | `/skills` in Claude Code; start a new session after installing. |
+| **Claude app** (claude.ai / Claude Desktop) | Uploaded to your account | Zip **one skill folder** (the folder containing `SKILL.md`), then *Plugins › Add › Upload plugin* (it accepts skill ZIPs). Turn it on, then pick it with `/` in a chat. On Team/Enterprise, an owner must allow plugins and skills. |
+
+Notes:
+- In auto mode the installer installs for Claude Code only if `~/.claude` already exists. If Claude Code is
+  installed but has never run, use `bash install/setup.sh --claude` (or `-Target claude`).
+- To share the skills with everyone who opens the wiki repo in VS Code, without running the installer, copy
+  `install/skills/*` into `<repo>/.github/skills/` (Copilot) or `<repo>/.claude/skills/` (Claude Code) and commit them.
+- Skills installed by an older version of this script are in `~/.agents/skills/`, which VS Code does not read
+  for personal skills: re-run the installer. You can then delete the wiki skills from `~/.agents/skills/`.
 
 ## Manual install (if you prefer not to run the script)
 
@@ -102,8 +128,8 @@ The skills are placed in `%USERPROFILE%\.agents\skills` (and `%USERPROFILE%\.cla
 
 ```bash
 # Copy the skills into the agent's skills folder
-mkdir -p ~/.agents/skills                 # Copilot   (use ~/.claude/skills for Claude Code)
-cp -R install/skills/. ~/.agents/skills/
+mkdir -p ~/.copilot/skills                 # Copilot   (use ~/.claude/skills for Claude Code)
+cp -R install/skills/. ~/.copilot/skills/
 
 # Write the config (use the ABSOLUTE path to this repo's vault)
 mkdir -p ~/.obsidian-wiki
@@ -117,8 +143,8 @@ EOF
 
 ```powershell
 # Copy the skills into the agent's skills folder (use ~/.claude/skills for Claude Code)
-New-Item -ItemType Directory -Force -Path "$HOME\.agents\skills" | Out-Null
-Copy-Item -Path "install\skills\*" -Destination "$HOME\.agents\skills" -Recurse -Force
+New-Item -ItemType Directory -Force -Path "$HOME\.copilot\skills" | Out-Null
+Copy-Item -Path "install\skills\*" -Destination "$HOME\.copilot\skills" -Recurse -Force
 
 # Write the config with POSIX-style paths (the skills expect forward slashes)
 New-Item -ItemType Directory -Force -Path "$HOME\.obsidian-wiki" | Out-Null
@@ -161,6 +187,7 @@ The `install/skills/` folder contains:
 - `cross-linker` — auto-add missing links between pages
 - `tag-taxonomy` — keep tags consistent
 - `wiki-update` — sync knowledge from any project into the vault
+- `wiki-trace` — trace code (git + codegraph) ↔ Jira ticket ↔ pinned Confluence version; detect spec drift
 - `wiki-rebuild` / `wiki-export` — archive/rebuild and export the graph
 - `skill-creator` — create/edit skills
 - `claude-history-ingest` / `codex-history-ingest` / `wiki-history-ingest` — mine past AI sessions
@@ -180,6 +207,7 @@ Each skill acts as an agent the AI runs when you use one of its trigger phrases 
 | `cross-linker` | Auto-add missing links between pages | "link my pages", "find missing links", "connect my wiki" |
 | `tag-taxonomy` | Normalize tags against a controlled vocabulary | "fix my tags", "normalize tags", "tag audit" |
 | `wiki-update` | Sync the current project's knowledge into the wiki | "update wiki", "sync to wiki", "save this to my wiki" |
+| `wiki-trace` | Link commits, Jira tickets and the exact Confluence version delivered; flag spec drift | "trace PROJ-123", "run wiki-trace for v1.4.0..v1.5.0", "which tickets are in spec drift?" |
 | `wiki-setup` | Initialize or repair a vault | "set up my wiki", "initialize obsidian", "fix my vault" |
 | `wiki-rebuild` | Archive and rebuild the wiki, or restore an archive | "rebuild the wiki", "start over", "restore from archive" |
 | `wiki-export` | Export the knowledge graph (JSON, GraphML, Neo4j, HTML) | "export wiki", "export graph", "visualize wiki" |
@@ -201,7 +229,8 @@ Do these by chatting with Copilot (Agent mode) in the repo workspace:
 6. **Publish** — `git add vault && git commit -m "wiki: ..." && git push`
 7. **List the project acronyms** — `"Using wiki-query, give me a glossary of all acronyms used in the project with their meaning. Cite the source page for each."`
 8. **List the stacks & tools** — `"Using wiki-query, list the technical stacks and tools used across the project (languages, frameworks, cloud, CI/CD, data). Cite sources."`
-9. **Draft a solution outline** — `"Create a solution outline for implementing pricing (tarification): scope, domain rules, architecture, data model, APIs, and phased plan. Base it on the wiki and save it under Solutions/."`
+9. **Trace a delivery** — export the pinned Confluence versions to `vault/_raw/05_documents/confluence/<pageId>/v<N>.md`, then: `"Run wiki-trace on ../my-app for v1.4.0..v1.5.0"` (see [TRACEABILITY.md](TRACEABILITY.md))
+10. **Draft a solution outline** — `"Create a solution outline for implementing pricing (tarification): scope, domain rules, architecture, data model, APIs, and phased plan. Base it on the wiki and save it under Solutions/."`
 
 ## What access people need to add documentation
 
@@ -209,8 +238,9 @@ There is **no direct Confluence/Jira connector**. Content is added by **exportin
 
 | Source | Access required | How to feed it in |
 |---|---|---|
-| **Confluence** | Read on the Spaces; export to PDF/Word/Markdown | Export page(s) → `vault/_raw/05_documents/` → ingest. Live link: `/ingest-url <page-url>` (page must be readable) |
-| **Jira** | Read on the projects; export issues to CSV | Export CSV → `vault/_raw/07_reports/` → `"ingest this CSV with data-ingest"` |
+| **Confluence** | Read on the Spaces; export to PDF/Word/Markdown | Export page(s) → `vault/_raw/05_documents/` → ingest. **Spec referenced by a ticket:** export the *pinned version* to `vault/_raw/05_documents/confluence/<pageId>/v<N>.md` (see [TRACEABILITY.md](TRACEABILITY.md)). Live link: `/ingest-url <page-url>` (page must be readable) |
+| **Jira** | Read on the projects; export issues to CSV | Export CSV → `vault/_raw/07_reports/` → `"ingest this CSV with data-ingest"`. Tickets should carry the pinned Confluence URL (`pageVersion=N`). |
+| **Code (traceability)** | Read on the code repo; `commit-msg` hook installed | Commits carry `Jira:` / `Spec: confluence:<pageId>@v<N>` trailers → `"Run wiki-trace"` |
 | **Teams / meetings** | Access to the channel; export transcript | Save transcript → `vault/_raw/03_teams/` or `13_transscript/` |
 | **Email** | Access to the mailbox | Save `.eml`/`.pdf`/`.txt` → `vault/_raw/02_mails/` |
 | **PDFs / specs / slides** | File access | `04_pdf/`, `05_documents/`, `08_presentations/` |
@@ -220,6 +250,17 @@ There is **no direct Confluence/Jira connector**. Content is added by **exportin
 - **To read/query** the wiki: only the cloned repo + Obsidian are needed.
 - **To contribute knowledge**: read/export rights on the source system **and** git push rights on the repo.
 - **API keys / PAT**: only needed if you later automate pulling from Confluence/Jira REST APIs — the current flow is manual export + drop-in, which needs no tokens beyond normal login.
+
+## Traceability: code ↔ Jira ↔ Confluence version
+
+Jira tickets link Confluence pages without a version, so editing the page breaks the link between the
+ticket, the delivery and the pushed code. The `wiki-trace` agent fixes this:
+
+1. commits carry `Jira: PROJ-123` and `Spec: confluence:<pageId>@v<N>` trailers — enforced by `install/hooks/commit-msg` (install it in the **code** repo);
+2. the pinned Confluence version is exported as an immutable snapshot under `vault/_raw/05_documents/confluence/<pageId>/v<N>.md`;
+3. `"Run wiki-trace for <range>"` builds `traceability/<JIRA-KEY>.md` (ticket ↔ spec@version ↔ commits ↔ release ↔ codegraph symbols) and flags tickets in **spec drift**.
+
+Full guide: **[TRACEABILITY.md](TRACEABILITY.md)**. Templates for the Confluence spec page, the Jira ticket and the commit message: **[templates/](templates/README.md)**.
 
 ## Team collaboration — Obsidian Sync (optional)
 

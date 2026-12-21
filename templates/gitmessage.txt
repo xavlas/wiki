@@ -1,0 +1,13 @@
+
+# <type>(<scope>): <résumé en une ligne, 72 caractères max>
+#
+# Pourquoi ce changement (facultatif) :
+#
+# Les deux lignes ci-dessous sont obligatoires (vérifiées par le hook commit-msg).
+# Remplacer les valeurs, ou mettre "Spec: none" pour un commit sans spécification.
+
+Jira: <PROJ-123>
+Spec: confluence:<pageId>@v<N>
+
+# Activation : git config commit.template <chemin>/install/templates/gitmessage.txt
+# Les lignes commençant par # sont ignorées par git.
